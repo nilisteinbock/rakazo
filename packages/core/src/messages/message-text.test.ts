@@ -23,6 +23,12 @@ describe("copyableMessageText", () => {
     ).toBe("first\nworking\nquestion?");
   });
 
+  it("includes a question's detail under the question, as the card shows it", () => {
+    expect(
+      copyableMessageText(message([{ kind: "ask", text: "Which one?", detail: "A is short." }])),
+    ).toBe("Which one?\nA is short.");
+  });
+
   it("leaves out a block kind it does not know, as an older client does with a newer server's page", () => {
     // Clients read blocks without validating them, so a newer kind reaches this code as is.
     const page = { kind: "page", pageId: "page-1", version: 1, title: "Plan" };

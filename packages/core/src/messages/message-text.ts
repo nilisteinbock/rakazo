@@ -8,13 +8,13 @@ export function channelMessageLine(
   return `${block.fromLabel} (${messagingProviderLabel(block.provider, block.transport)}): ${block.text}`;
 }
 
-/** The message's text exactly as written (text, ask and progress, no chrome), for selection. */
+/** The message's text exactly as written (text, ask with its detail, and progress, no chrome), for selection. */
 export function selectableMessageText(message: { blocks: readonly MessageBlock[] }): string {
   return message.blocks
     .map((block) => {
       if (block.kind === "channel_message") return channelMessageLine(block);
-      if (block.kind === "text" || block.kind === "progress" || block.kind === "ask")
-        return block.text;
+      if (block.kind === "ask") return block.detail ? `${block.text}\n${block.detail}` : block.text;
+      if (block.kind === "text" || block.kind === "progress") return block.text;
       return "";
     })
     .filter(Boolean)
