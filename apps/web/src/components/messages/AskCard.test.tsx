@@ -526,6 +526,30 @@ it("letters question options and fills them only on hover", async () => {
   expect(option.querySelector("[aria-hidden]")?.textContent).toBe("B");
 });
 
+it("does not answer when a drag selects an option's text to copy", async () => {
+  const onAnswer = vi.fn(async () => undefined);
+  await render(
+    {
+      kind: "ask",
+      text: "Which city?",
+      status: "pending",
+      actions: [{ id: "paris", label: "Paris" }],
+    },
+    undefined,
+    onAnswer,
+  );
+  const option = button("AParis")!;
+  const press = async (fromX: number, toX: number) =>
+    act(async () => {
+      option.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: fromX }));
+      option.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: toX }));
+    });
+  await press(0, 80);
+  expect(onAnswer).not.toHaveBeenCalled();
+  await press(10, 10);
+  expect(onAnswer).toHaveBeenCalledWith("paris");
+});
+
 it("sizes approval buttons like the other card buttons", async () => {
   await render({
     kind: "ask",
